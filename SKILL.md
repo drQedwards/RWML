@@ -1,6 +1,6 @@
 ---
 name: rwml
-description: Persistent spatial memory for AI agents. Off-chain payloads; Stellar mainnet commitment anchoring is live via rwml-anchor. Use when working with RWML, rwml-memory-mcp, agent memory layers, Context+, PPM context stitching, or on-chain memory commitments via Soroban.
+description: Persistent spatial memory for AI agents. Off-chain payloads; Stellar mainnet commitment anchoring is live via rwml-anchor. Use when working with RWML, rwml-memory-mcp, agent memory layers, Context+, PRM context stitching, or on-chain memory commitments via Soroban.
 ---
 
 # RWML
@@ -11,9 +11,9 @@ That is the root catalog. This skill is a community entry inside it. Load the of
 
 Gives AI agents persistent spatial memory so they can retain long-term context, form symbiotic memory layers, and maintain durable state across sessions.
 
-RWML provides durable, structured memory primitives useful for agentic workflows. It supports the PPM project, Context+ pipelines, and supermodeltools/cli for analysis and visualization. **On-chain commitment anchoring on Stellar mainnet is live:** the contract stores only a 32-byte hash of off-chain memory. Testnet remains deployed as well.
+RWML provides durable, structured memory primitives useful for agentic workflows. It supports the PRM project, Context+ pipelines, and supermodeltools/cli for analysis and visualization. **On-chain commitment anchoring on Stellar mainnet is live:** the contract stores only a 32-byte hash of off-chain memory. Testnet remains deployed as well.
 
-Typed off-chain **codework / episode** payload: root [`skill.ts`](./skill.ts) (mirrored on [drQedwards/ppm](https://github.com/drQedwards/ppm)). Serialize with `serializeCodework` / `hashCodework` → SHA-256 → `store(id, commitment)`. No new Soroban ABI fields.
+Typed off-chain **codework / episode** payload: root [`skill.ts`](./skill.ts) (mirrored on [drQedwards/prm](https://github.com/drQedwards/prm)). Serialize with `serializeCodework` / `hashCodework` → SHA-256 → `store(id, commitment)`. No new Soroban ABI fields.
 
 ## Gotchas
 
@@ -37,7 +37,7 @@ Read these before writing any code that touches the commitment surface.
 - **init_pml** sets `assignment[i] = -1` (undecided); `check_conflict` treats `-1` as undecided (not false).
 - **SAT bridge** — `sat_bridge_literal` / `sat_bridge_clause` / `sat_bridge_assignment_meanings` map 3SAT tokens up to associative memory string literals in the silo.
 - **MCP compat:** `MCPServer` (mcp 2.x) with `FastMCP` fallback (mcp 1.x).
-- PPM-based context stitching and MCP tools for memory ingestion and retrieval.
+- PRM-based context stitching and MCP tools for memory ingestion and retrieval.
 - Integration with forloopcodes/contextplus for hierarchical indexing and supermodeltools/cli for graphing and analysis.
 - Atomic Soroban `rwml-anchor` contract (source at `rwml-anchor/`) that stores only a 32-byte commitment + emits events (full payload stays off-chain).
 - Native Rust helper (`rwml-anchor/helper`) that turns any payload into the exact store arguments.
@@ -231,7 +231,7 @@ stellar contract invoke \
 - Helper: `rwml-anchor/helper/`
 - Lattice: `lattice/`
 - Network metadata: `stellar.toml`
-- PPM / MCP tools: https://github.com/drQedwards/PPM
+- PRM / MCP tools: https://github.com/drQedwards/PRM
 - Context+: https://github.com/forloopcodes/contextplus
 - supermodeltools/cli: https://github.com/supermodeltools/cli
 
