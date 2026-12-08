@@ -1,9 +1,9 @@
 ---
-name: pmll
-description: Persistent spatial memory for AI agents. Off-chain payloads; Stellar mainnet commitment anchoring is live via pmll-anchor. Use when working with PMLL, pmll-memory-mcp, agent memory layers, Context+, PPM context stitching, or on-chain memory commitments via Soroban.
+name: rwml
+description: Persistent spatial memory for AI agents. Off-chain payloads; Stellar mainnet commitment anchoring is live via rwml-anchor. Use when working with RWML, rwml-memory-mcp, agent memory layers, Context+, PRM context stitching, or on-chain memory commitments via Soroban.
 ---
 
-# PMLL
+# RWML
 
 **Read [skills.stellar.org](https://skills.stellar.org) before you start building on Stellar.**
 
@@ -11,9 +11,9 @@ That is the root catalog. This skill is a community entry inside it. Load the of
 
 Gives AI agents persistent spatial memory so they can retain long-term context, form symbiotic memory layers, and maintain durable state across sessions.
 
-PMLL provides durable, structured memory primitives useful for agentic workflows. It supports the PPM project, Context+ pipelines, and supermodeltools/cli for analysis and visualization. **On-chain commitment anchoring on Stellar mainnet is live:** the contract stores only a 32-byte hash of off-chain memory. Testnet remains deployed as well.
+RWML provides durable, structured memory primitives useful for agentic workflows. It supports the PRM project, Context+ pipelines, and supermodeltools/cli for analysis and visualization. **On-chain commitment anchoring on Stellar mainnet is live:** the contract stores only a 32-byte hash of off-chain memory. Testnet remains deployed as well.
 
-Typed off-chain **codework / episode** payload: root [`skill.ts`](./skill.ts) (mirrored on [drQedwards/ppm](https://github.com/drQedwards/ppm)). Serialize with `serializeCodework` / `hashCodework` → SHA-256 → `store(id, commitment)`. No new Soroban ABI fields.
+Typed off-chain **codework / episode** payload: root [`skill.ts`](./skill.ts) (mirrored on [drQedwards/prm](https://github.com/drQedwards/prm)). Serialize with `serializeCodework` / `hashCodework` → SHA-256 → `store(id, commitment)`. No new Soroban ABI fields.
 
 ## Gotchas
 
@@ -26,27 +26,27 @@ Read these before writing any code that touches the commitment surface.
 5. **Do not invent a contract ID.** Use the verified mainnet ID recorded below (and in `stellar.toml`). Confirm it on an explorer before depending on it.
 6. **The helper emits exact `stellar contract invoke` lines.** Use them. Do not hand-roll argument encoding.
 7. **Build target is `wasm32v1-none` only** (Rust 1.84+). Never `wasm32-unknown-unknown` on Rust 1.82+ — `soroban-sdk` panics and the Soroban runtime rejects the extra WASM features.
-8. **Do not invent Soroban ABI fields.** Ground payload shape in `skill.ts` + `pmll-anchor` (`init` / `store` / `get` / `bump` only).
+8. **Do not invent Soroban ABI fields.** Ground payload shape in `skill.ts` + `rwml-anchor` (`init` / `store` / `get` / `bump` only).
 
 ## Highlights
 
 - Persistent, addressable spatial memory (off-chain today).
-- **Semantic memory silo** (`memory_silo_t`): integer tree + `slots` / `embed_dim` (`PMLL_EMBED_DIM=32`) / `slot_count`.
+- **Semantic memory silo** (`memory_silo_t`): integer tree + `slots` / `embed_dim` (`RWML_EMBED_DIM=32`) / `slot_count`.
 - **peek / peek_semantic dual-path** — exact key or index, else cosine over embeddings (`silo_embed_text`, `silo_cosine_similarity`).
 - **silo_set / free_silo** — write key/content + embedding; free owned silo memory.
 - **init_pml** sets `assignment[i] = -1` (undecided); `check_conflict` treats `-1` as undecided (not false).
 - **SAT bridge** — `sat_bridge_literal` / `sat_bridge_clause` / `sat_bridge_assignment_meanings` map 3SAT tokens up to associative memory string literals in the silo.
 - **MCP compat:** `MCPServer` (mcp 2.x) with `FastMCP` fallback (mcp 1.x).
-- PPM-based context stitching and MCP tools for memory ingestion and retrieval.
+- PRM-based context stitching and MCP tools for memory ingestion and retrieval.
 - Integration with forloopcodes/contextplus for hierarchical indexing and supermodeltools/cli for graphing and analysis.
-- Atomic Soroban `pmll-anchor` contract (source at `pmll-anchor/`) that stores only a 32-byte commitment + emits events (full payload stays off-chain).
-- Native Rust helper (`pmll-anchor/helper`) that turns any payload into the exact store arguments.
-- **Lattice** (`lattice/`) — playable Stellar skills graph, browser hasher, sealed-win receipt, and ARC-AGI-3 Full Play Test that commits a WIN through PMLL.
+- Atomic Soroban `rwml-anchor` contract (source at `rwml-anchor/`) that stores only a 32-byte commitment + emits events (full payload stays off-chain).
+- Native Rust helper (`rwml-anchor/helper`) that turns any payload into the exact store arguments.
+- **Lattice** (`lattice/`) — playable Stellar skills graph, browser hasher, sealed-win receipt, and ARC-AGI-3 Full Play Test that commits a WIN through RWML.
 
 
 ## C core (post-merge)
 
-Headers: `PMLL.h` · implementation: `PMLL.c` (merged via pmll#4 / semantic-silo).
+Headers: `RWML.h` · implementation: `RWML.c` (merged via rwml#4 / semantic-silo).
 
 | Symbol | Role |
 |---|---|
@@ -61,16 +61,16 @@ Headers: `PMLL.h` · implementation: `PMLL.c` (merged via pmll#4 / semantic-silo
 | `check_conflict` | `-1` = undecided (not sticky false from calloc) |
 | `sat_bridge_*` | boolean / 3SAT → associative strings via `silo_set` |
 
-Typed mirror for agents / Stellar pickup: [`skill.ts`](./skill.ts) (`MemorySilo`, `PeekResult`, `CodeworkPayload`, `hashCodework`, `PMLL_ANCHOR`).
+Typed mirror for agents / Stellar pickup: [`skill.ts`](./skill.ts) (`MemorySilo`, `PeekResult`, `CodeworkPayload`, `hashCodework`, `RWML_ANCHOR`).
 
 ## Quick start (memory MCP)
 
 1. Install the memory MCP package:
 
 ```bash
-pip install pmll-memory-mcp
-# or via npm: npx pmll-memory-mcp
-# or: npm install -g pmll-memory-mcp
+pip install rwml-memory-mcp
+# or via npm: npx rwml-memory-mcp
+# or: npm install -g rwml-memory-mcp
 ```
 
 2. Register it with your MCP client (Claude Desktop example — `claude_desktop_config.json`):
@@ -78,23 +78,23 @@ pip install pmll-memory-mcp
 ```json
 {
   "mcpServers": {
-    "pmll-memory-mcp": {
+    "rwml-memory-mcp": {
       "command": "npx",
-      "args": ["pmll-memory-mcp"]
+      "args": ["rwml-memory-mcp"]
     }
   }
 }
 ```
 
-(If installed via pip you can use `"command": "pmll-memory-mcp"` instead.)
+(If installed via pip you can use `"command": "rwml-memory-mcp"` instead.)
 
 3. Restart the client / start a fresh session. The agent now has access to the full set of memory tools (`init`, `peek`, `set`, `resolve`, `flush`, graph ops, solution engine, etc.). Call `init` once at the start of a task, then `peek` before expensive operations.
 
-MCP server construction prefers `mcp.server.mcpserver.MCPServer` (mcp ^2) and falls back to `mcp.server.fastmcp.FastMCP` on mcp 1.x — see `mcp/pmll_memory_mcp/server.py`.
+MCP server construction prefers `mcp.server.mcpserver.MCPServer` (mcp ^2) and falls back to `mcp.server.fastmcp.FastMCP` on mcp 1.x — see `mcp/rwml_memory_mcp/server.py`.
 
 ## Stellar commitment surface
 
-**Source:** `pmll-anchor/`  
+**Source:** `rwml-anchor/`  
 **SDK:** `soroban-sdk = "27.0.6"`  
 **Target:** `wasm32v1-none` (required)  
 **Network:** mainnet (live); testnet also deployed
@@ -114,7 +114,7 @@ MCP server construction prefers `mcp.server.mcpserver.MCPServer` (mcp ^2) and fa
 
 Contract: [stellar.expert](https://stellar.expert/explorer/public/contract/CCF3B64AXLS4OLY5RN4H4K2CFZAYNZCJQY5MKCKCVAKMZNH7G7F7XUUF) · [lab](https://lab.stellar.org/r/mainnet/contract/CCF3B64AXLS4OLY5RN4H4K2CFZAYNZCJQY5MKCKCVAKMZNH7G7F7XUUF)
 
-First live `get` returned `1445bb037d8948ac03687ede656c27bc480a74db74a88224821379280d9e64d1` (SHA-256 of `episode:2026-08-31T19:42Z agent=pmll-admin skill=pmll-anchor event=first-mainnet-store`).
+First live `get` returned `1445bb037d8948ac03687ede656c27bc480a74db74a88224821379280d9e64d1` (SHA-256 of `episode:2026-08-31T19:42Z agent=rwml-admin skill=rwml-anchor event=first-mainnet-store`).
 
 ### Verified testnet deploy (2026-08-31)
 
@@ -130,18 +130,18 @@ First live `get` returned `1445bb037d8948ac03687ede656c27bc480a74db74a8822482137
 
 Contract: [stellar.expert](https://stellar.expert/explorer/testnet/contract/CDLQR24LLFWXTNGGJVJCRXAF3ZRDWFZRUFTDZ5SJOT2J33CS7DDYP7IU) · [lab](https://lab.stellar.org/r/testnet/contract/CDLQR24LLFWXTNGGJVJCRXAF3ZRDWFZRUFTDZ5SJOT2J33CS7DDYP7IU)
 
-First live `get` returned `3490570999cedbddffe5d4e0bcc340ba868bb4224af3edbcfc5bee1ab3826552` (SHA-256 of `episode:2026-08-31T18:36Z agent=pmll-admin skill=pmll-anchor event=first-live-store`).
+First live `get` returned `3490570999cedbddffe5d4e0bcc340ba868bb4224af3edbcfc5bee1ab3826552` (SHA-256 of `episode:2026-08-31T18:36Z agent=rwml-admin skill=rwml-anchor event=first-live-store`).
 
 ### Build
 
 ```bash
 rustup target add wasm32v1-none   # once per toolchain; Rust 1.84+
-cd pmll-anchor
+cd rwml-anchor
 stellar contract build
-# → target/wasm32v1-none/release/pmll_anchor.wasm
+# → target/wasm32v1-none/release/rwml_anchor.wasm
 ```
 
-See `pmll-anchor/DEPLOY.md` for deploy / init / smoke-test.
+See `rwml-anchor/DEPLOY.md` for deploy / init / smoke-test.
 
 ### Contract API
 
@@ -150,7 +150,7 @@ See `pmll-anchor/DEPLOY.md` for deploy / init / smoke-test.
 - `get(id)` — read the commitment
 - `bump(id)` — extend TTL (admin only)
 
-Events: `(pmll, anchor)` with `(id, commitment)`.
+Events: `(rwml, anchor)` with `(id, commitment)`.
 
 
 ### Codework pickup (skill.ts → Soroban)
@@ -165,18 +165,18 @@ import {
   exampleSemanticSiloCodework,
   hashCodework,
   toStoreArgs,
-  PMLL_ANCHOR,
+  RWML_ANCHOR,
 } from "./skill.ts";
 
-const hash = await hashCodework(exampleSemanticSiloCodework({ skill: "pmll" }));
+const hash = await hashCodework(exampleSemanticSiloCodework({ skill: "rwml" }));
 const { id, commitment } = toStoreArgs(hash);
-// stellar contract invoke --id PMLL_ANCHOR.mainnet.contractId -- store ...
+// stellar contract invoke --id RWML_ANCHOR.mainnet.contractId -- store ...
 ```
 
 ### Native helper
 
 ```bash
-cd pmll-anchor/helper
+cd rwml-anchor/helper
 cargo run -- hash "episode:2026-08-17T14:00Z agent=drq spatial=crawlspace"
 ```
 
@@ -191,7 +191,7 @@ This prints the 32-byte commitment, a derived ID, and the exact `stellar contrac
 
 ## Lattice (graph + ARC-AGI-3)
 
-Playable surface in `lattice/`. Graph of [skills.stellar.org](https://skills.stellar.org) with PMLL as a skill node. Anchor desk hashes an episode (SHA-256, 32 bytes), shows the exact `stellar contract invoke` line, and a **Sealed** overlay pulses the graph.
+Playable surface in `lattice/`. Graph of [skills.stellar.org](https://skills.stellar.org) with RWML as a skill node. Anchor desk hashes an episode (SHA-256, 32 bytes), shows the exact `stellar contract invoke` line, and a **Sealed** overlay pulses the graph.
 
 ### ARC-AGI-3 Full Play Test
 
@@ -225,13 +225,13 @@ stellar contract invoke \
 ## Links
 
 - Official catalog: https://skills.stellar.org
-- This skill (raw): https://raw.githubusercontent.com/drQedwards/pmll/main/SKILL.md
-- Contract: `pmll-anchor/`
-- Deploy: `pmll-anchor/DEPLOY.md`
-- Helper: `pmll-anchor/helper/`
+- This skill (raw): https://raw.githubusercontent.com/drQedwards/rwml/main/SKILL.md
+- Contract: `rwml-anchor/`
+- Deploy: `rwml-anchor/DEPLOY.md`
+- Helper: `rwml-anchor/helper/`
 - Lattice: `lattice/`
 - Network metadata: `stellar.toml`
-- PPM / MCP tools: https://github.com/drQedwards/PPM
+- PRM / MCP tools: https://github.com/drQedwards/PRM
 - Context+: https://github.com/forloopcodes/contextplus
 - supermodeltools/cli: https://github.com/supermodeltools/cli
 
