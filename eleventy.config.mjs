@@ -25,11 +25,11 @@ function pagesPrefix() {
     if (!prefix.endsWith("/")) prefix += "/";
     return prefix;
   }
-  // GITHUB_REPOSITORY keeps the repo's case (drQedwards/PPM), so compare
-  // case-insensitively; GitHub Pages serves the site under /PPM/ and /pmll/.
-  const repo = (process.env.GITHUB_REPOSITORY || "").toLowerCase();
-  if (repo.endsWith("/ppm")) return "/PPM/";
-  if (repo.endsWith("/pmll")) return "/pmll/";
+  // GitHub Pages project sites are served below /<repository>/.
+  const parts = (process.env.GITHUB_REPOSITORY || "").split("/");
+  if (parts.length === 2 && parts[1] && !parts[1].toLowerCase().endsWith(".github.io")) {
+    return `/${parts[1]}/`;
+  }
   return "/";
 }
 
