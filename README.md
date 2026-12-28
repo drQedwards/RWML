@@ -1,5 +1,21 @@
 # RWML: short-term memory and logic-loop model
 
+## Antigravity Memory v2 (`agmem`)
+
+This repository includes a separate `agmem/` package as the v2 memory layer
+for Antigravity. It adds durable workspace-scoped SQLite storage, hybrid
+FTS5/BM25 plus local semantic retrieval, provenance/freshness checks, batch
+operations, and secret redaction. Install it from the repository with:
+
+```bash
+python -m pip install -e ./agmem
+agmem doctor
+```
+
+This implementation is a reimplementation based on attached Antigravity
+session notes; the original standalone source package was not available.
+The existing `rwml-memory-mcp` / `pmll-memory-mcp` behavior remains unchanged.
+
 RWML means **Recursive Working Memory Loop**. Technically, it is a software pattern and implementation for storing, retrieving, and updating task context around a caller's work heuristically. It is not an LLM, a trained neural network, or a hardware circuit. “Circuit” is a useful metaphor for the repeatable retrieve → act → record cycle; the implemented components are ordinary data structures, lookup/scoring routines, and optional control-flow or logic modules.
 
 ## What the short-term memory is

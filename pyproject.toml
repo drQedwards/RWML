@@ -27,6 +27,8 @@ dev = [
 
 [project.scripts]
 prm = "prm_cli:main"
+agmem = "agmem.cli:main"
+agmem-mcp = "agmem.server:main"
 
 [project.urls]
 Homepage = "https://github.com/drQedwards/PRM"
@@ -37,7 +39,7 @@ Funding = "https://github.com/sponsors/DrQedwards"
 Sponsor = "https://buymeacoffee.com/drqedwards"
 
 [tool.setuptools.packages.find]
-include = ["Ppm-lib*", "Q_promise_lib*"]
+include = ["Ppm-lib*", "Q_promise_lib*", "agmem*"]
 
 [tool.setuptools]
 py-modules = ["prm_cli"]
